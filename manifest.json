@@ -1,7 +1,7 @@
 {
-  "name": "Cek Bonus Pelanggan",
-  "short_name": "Cek Bonus",
-  "description": "Cek jumlah pembelian tiket dan status bonus kelipatan 10.",
+  "name": "Sinar Bonus",
+  "short_name": "Sinar Bonus",
+  "description": "Cek jumlah pembelian tiket dan status bonus kelipatan 10 Sinar Bonus.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
