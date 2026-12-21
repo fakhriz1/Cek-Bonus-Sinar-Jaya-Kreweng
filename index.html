@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cek Bonus">
+  <title>Cek Bonus Pelanggan</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #f3f6fb;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Banner Install PWA */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .install-text strong {
+      display: block;
+      font-size: 13.5px;
+      color: #1e3a8a;
+    }
+
+    .install-text span {
+      display: block;
+      font-size: 12px;
+      color: #3b82f6;
+      margin-top: 2px;
+    }
+
+    .btn-install {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ios-hint {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #475569;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* HALAMAN 1: FORM INPUT */
+    .card-login {
+      width: 100%;
+      background: #ffffff;
+      padding: 28px 22px;
+      border-radius: 18px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-login h1 {
+      font-size: 21px;
+      margin-bottom: 8px;
+      color: #111827;
+      text-align: center;
+    }
+
+    .card-login p.subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #111827;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      background-color: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    /* HALAMAN 2: KARTU PROFIL */
+    #page-result {
+      display: none;
+    }
+
+    .profile-card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09);
+      overflow: hidden;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      padding: 26px 18px 22px;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .profile-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-header p {
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .status-pill.has-bonus {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .profile-body {
+      padding: 20px 18px 22px;
+    }
+
+    .bonus-alert {
+      display: none;
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .progress-top span {
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .progress-top strong {
+      color: #2563eb;
+      font-size: 14px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto 12px;
+    }
+
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stamp.filled {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .stamp.goal {
+      border: 1.5px dashed #10b981;
+      color: #059669;
+      background: #ecfdf5;
+    }
+
+    .progress-note {
+      font-size: 12.5px;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 19px;
+      color: #111827;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .info-list {
+      border-top: 1px solid #e5e7eb;
+      margin-bottom: 18px;
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+
+    .info-label {
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+
+    .info-value {
+      color: #111827;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    @media (min-width: 540px) {
+      .stamp-grid {
+        grid-template-columns: repeat(10, 1fr);
+        max-width: 100%;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Banner Install (muncul otomatis di Chrome Android saat memenuhi syarat PWA) -->
+    <div id="install-banner" class="install-banner">
+      <div class="install-text">
+        <strong>Pasang di Layar Utama</strong>
+        <span>Buka lebih cepat seperti aplikasi</span>
+      </div>
+      <button type="button" id="btn-install" class="btn-install">Install</button>
+    </div>
+
+    <!-- HALAMAN 1: FORM INPUT -->
+    <div id="page-login" class="card-login">
+      <h1>Cek Profil &amp; Bonus</h1>
+      <p class="subtitle">Masukkan Nama dan Nomor HP / WA untuk melihat profil pelanggan dan status bonus Anda.</p>
+
+      <form id="search-form">
+        <div class="form-group">
+          <label for="input-nama">Nama</label>
+          <input type="text" id="input-nama" autocomplete="name" placeholder="Contoh: Budi Santoso" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-hp">Nomor HP / WA</label>
+          <input type="tel" id="input-hp" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890" required>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn-primary">Cek Profil</button>
+      </form>
+
+      <div id="error-box" class="error-box"></div>
+    </div>
+
+    <!-- HALAMAN 2: PROFIL PELANGGAN -->
+    <div id="page-result">
+      <div class="profile-card">
+        <div class="profile-header">
+          <div id="res-avatar" class="avatar">U</div>
+          <h2 id="res-nama">-</h2>
+          <p id="res-hp">-</p>
+          <div id="res-status" class="status-pill">Pelanggan Aktif</div>
+        </div>
+
+        <div class="profile-body">
+          <div id="bonus-alert" class="bonus-alert"></div>
+
+          <div class="progress-section">
+            <div class="progress-top">
+              <span>Progres Bonus Berikutnya</span>
+              <strong id="sum-progres">0 / 10</strong>
+            </div>
+            <div id="stamp-grid" class="stamp-grid"></div>
+            <p id="sum-sisa" class="progress-note">Kurang 10 tiket lagi untuk bonus</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong id="sum-total">0</strong>
+              <span>Total Tiket</span>
+            </div>
+            <div class="stat-box">
+              <strong id="sum-bonus">0</strong>
+              <span>Total Bonus</span>
+            </div>
+            <div class="stat-box">
+              <strong id="sum-belum">0</strong>
+              <span>Belum Diklaim</span>
+            </div>
+          </div>
+
+          <div class="info-list">
+            <div class="info-item">
+              <span class="info-label">Tiket Terakhir</span>
+              <span id="info-tiket-terakhir" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Bonus Sudah Diklaim</span>
+              <span id="info-sudah-klaim" class="info-value">0 bonus</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Status Klaim Bonus</span>
+              <span id="info-klaim" class="info-value">-</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-back" class="btn-secondary">&larr; Cek Pelanggan Lain</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Petunjuk khusus pengguna iPhone (Safari) -->
+    <div id="ios-hint" class="ios-hint">
+      Pengguna iPhone: ketuk ikon <strong>Bagikan (Share)</strong> di Safari lalu pilih <strong>Tambahkan ke Layar Utama</strong>.
+    </div>
+  </div>
+
+  <script>
+    // Ganti URL ini jika Anda membuat deployment Apps Script baru
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz5BQRkbfidjxIVnlkBzlakmH7LAPzG008LoYIeSWe4aHde2yrsm9fhbHh5sqOFICZAGg/exec';
+
+    const form = document.getElementById('search-form');
+    const inputNama = document.getElementById('input-nama');
+    const inputHp = document.getElementById('input-hp');
+    const btnSubmit = document.getElementById('btn-submit');
+    const errorBox = document.getElementById('error-box');
+    const pageLogin = document.getElementById('page-login');
+    const pageResult = document.getElementById('page-result');
+    const btnBack = document.getElementById('btn-back');
+    const bonusAlert = document.getElementById('bonus-alert');
+
+    // --- LOGIKA INSTALL PWA ---
+    let deferredPrompt = null;
+    const installBanner = document.getElementById('install-banner');
+    const btnInstall = document.getElementById('btn-install');
+    const iosHint = document.getElementById('ios-hint');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    if (isIos && !isStandalone) {
+      iosHint.style.display = 'block';
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone) {
+        installBanner.classList.add('show');
+      }
+    });
+
+    btnInstall.addEventListener('click', async function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.classList.remove('show');
+    });
+
+    window.addEventListener('appinstalled', function() {
+      installBanner.classList.remove('show');
+    });
+
+    // --- LOGIKA CEK DATA KE APPS SCRIPT API ---
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'U';
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+    }
+
+    function hideError() {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      hideError();
+
+      inputNama.blur();
+      inputHp.blur();
+
+      const nama = inputNama.value.trim();
+      const hp = inputHp.value.trim();
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Mencari profil...';
+
+      try {
+        // Menggunakan text/plain agar bebas blokir CORS preflight di Apps Script
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({ nama: nama, hp: hp })
+        });
+
+        if (!response.ok) {
+          throw new Error('Server merespons dengan status ' + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data || !data.success) {
+          showError(data ? data.message : 'Gagal memuat data.');
+          return;
+        }
+
+        renderProfile(data);
+      } catch (err) {
+        showError('Gagal terhubung ke server. Pastikan koneksi internet aktif dan coba lagi.');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Cek Profil';
+      }
+    });
+
+    function renderProfile(data) {
+      const s = data.summary;
+      const rows = data.rows || [];
+      const lastRow = rows[rows.length - 1] || {};
+
+      document.getElementById('res-avatar').textContent = getInitials(s.nama);
+      document.getElementById('res-nama').textContent = s.nama;
+      document.getElementById('res-hp').textContent = s.noHp;
+
+      const statusPill = document.getElementById('res-status');
+      if (s.bonusBelumDiklaim > 0) {
+        statusPill.textContent = s.bonusBelumDiklaim + ' Bonus Siap Diklaim';
+        statusPill.className = 'status-pill has-bonus';
+        bonusAlert.textContent = 'Selamat! Anda memiliki ' + s.bonusBelumDiklaim + ' bonus tiket yang belum diklaim.';
+        bonusAlert.style.display = 'block';
+      } else {
+        statusPill.textContent = 'Pelanggan Aktif';
+        statusPill.className = 'status-pill';
+        bonusAlert.style.display = 'none';
+      }
+
+      document.getElementById('sum-progres').textContent = s.progresSaatIni + ' / ' + s.targetBonus;
+      document.getElementById('sum-sisa').textContent = 'Kurang ' + s.sisaMenujuBonus + ' pembelian lagi untuk bonus berikutnya';
+
+      const stampGrid = document.getElementById('stamp-grid');
+      stampGrid.innerHTML = '';
+      for (let i = 1; i <= s.targetBonus; i++) {
+        const dot = document.createElement('div');
+        if (i <= s.progresSaatIni) {
+          dot.className = 'stamp filled';
+          dot.textContent = '✓';
+        } else if (i === s.targetBonus) {
+          dot.className = 'stamp goal';
+          dot.textContent = '★';
+        } else {
+          dot.className = 'stamp';
+          dot.textContent = i;
+        }
+        stampGrid.appendChild(dot);
+      }
+
+      document.getElementById('sum-total').textContent = s.totalTiket;
+      document.getElementById('sum-bonus').textContent = s.totalBonus;
+      document.getElementById('sum-belum').textContent = s.bonusBelumDiklaim;
+
+      let infoKlaim = 'Belum ada bonus';
+      for (let i = rows.length - 1; i >= 0; i--) {
+        if (rows[i].bonus) {
+          infoKlaim = rows[i].klaimBonus
+            ? rows[i].klaimBonus + ' (Tiket ke-' + rows[i].tiketKe + ')'
+            : 'Belum diklaim (Tiket ke-' + rows[i].tiketKe + ')';
+          break;
+        }
+      }
+
+      document.getElementById('info-tiket-terakhir').textContent = lastRow.tiketKe ? 'Tiket ke-' + lastRow.tiketKe : '-';
+      document.getElementById('info-sudah-klaim').textContent = s.totalDiklaim + ' bonus';
+      document.getElementById('info-klaim').textContent = infoKlaim;
+
+      pageLogin.style.display = 'none';
+      pageResult.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    btnBack.addEventListener('click', function() {
+      pageResult.style.display = 'none';
+      pageLogin.style.display = 'block';
+      form.reset();
+      hideError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
