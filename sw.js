@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cek-bonus-v1';
+const CACHE_NAME = 'sinar-bonus-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function(event) {
@@ -26,7 +26,6 @@ self.addEventListener('activate', function(event) {
 self.addEventListener('fetch', function(event) {
   const url = event.request.url;
 
-  // Jangan cache request ke API Google Apps Script
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
     return;
   }
