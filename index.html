@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#2563eb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Cek Bonus">
-  <title>Cek Bonus Pelanggan</title>
+  <meta name="apple-mobile-web-app-title" content="Sinar Bonus">
+  <title>Sinar Bonus</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
@@ -36,46 +36,88 @@
       max-width: 440px;
     }
 
-    /* Banner Install PWA */
+    /* Snackbar Install PWA */
     .install-banner {
-      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 150%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: #1e293b;
+      color: #ffffff;
       border-radius: 14px;
       padding: 12px 14px;
-      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      transition: transform 0.3s ease, opacity 0.3s ease;
     }
 
     .install-banner.show {
-      display: flex;
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .install-text strong {
       display: block;
       font-size: 13.5px;
-      color: #1e3a8a;
+      color: #ffffff;
     }
 
     .install-text span {
       display: block;
       font-size: 12px;
-      color: #3b82f6;
+      color: #cbd5e1;
       margin-top: 2px;
     }
 
-    .btn-install {
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
-      padding: 9px 14px;
-      background: #2563eb;
+    }
+
+    .btn-install {
+      padding: 8px 14px;
+      background: #3b82f6;
       color: #ffffff;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-install:hover {
+      background: #2563eb;
+    }
+
+    .btn-close-install {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .btn-close-install:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
     }
 
     .ios-hint {
@@ -405,18 +447,9 @@
 </head>
 <body>
   <div class="page-wrap">
-    <!-- Banner Install (muncul otomatis di Chrome Android saat memenuhi syarat PWA) -->
-    <div id="install-banner" class="install-banner">
-      <div class="install-text">
-        <strong>Pasang di Layar Utama</strong>
-        <span>Buka lebih cepat seperti aplikasi</span>
-      </div>
-      <button type="button" id="btn-install" class="btn-install">Install</button>
-    </div>
-
     <!-- HALAMAN 1: FORM INPUT -->
     <div id="page-login" class="card-login">
-      <h1>Cek Profil &amp; Bonus</h1>
+      <h1>Sinar Bonus</h1>
       <p class="subtitle">Masukkan Nama dan Nomor HP / WA untuk melihat profil pelanggan dan status bonus Anda.</p>
 
       <form id="search-form">
@@ -499,8 +532,19 @@
     </div>
   </div>
 
+  <!-- Snackbar Install PWA (melayang di bawah) -->
+  <div id="install-banner" class="install-banner" role="status" aria-live="polite">
+    <div class="install-text">
+      <strong>Pasang Sinar Bonus</strong>
+      <span>Buka lebih cepat seperti aplikasi</span>
+    </div>
+    <div class="install-actions">
+      <button type="button" id="btn-install" class="btn-install">Install</button>
+      <button type="button" id="btn-close-install" class="btn-close-install" aria-label="Tutup">&times;</button>
+    </div>
+  </div>
+
   <script>
-    // Ganti URL ini jika Anda membuat deployment Apps Script baru
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5BQRkbfidjxIVnlkBzlakmH7LAPzG008LoYIeSWe4aHde2yrsm9fhbHh5sqOFICZAGg/exec';
 
     const form = document.getElementById('search-form');
@@ -513,10 +557,11 @@
     const btnBack = document.getElementById('btn-back');
     const bonusAlert = document.getElementById('bonus-alert');
 
-    // --- LOGIKA INSTALL PWA ---
+    // --- LOGIKA INSTALL PWA (SNACKBAR) ---
     let deferredPrompt = null;
     const installBanner = document.getElementById('install-banner');
     const btnInstall = document.getElementById('btn-install');
+    const btnCloseInstall = document.getElementById('btn-close-install');
     const iosHint = document.getElementById('ios-hint');
 
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -535,7 +580,7 @@
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
       deferredPrompt = e;
-      if (!isStandalone) {
+      if (!isStandalone && !sessionStorage.getItem('hideInstallSnackbar')) {
         installBanner.classList.add('show');
       }
     });
@@ -546,6 +591,11 @@
       await deferredPrompt.userChoice;
       deferredPrompt = null;
       installBanner.classList.remove('show');
+    });
+
+    btnCloseInstall.addEventListener('click', function() {
+      installBanner.classList.remove('show');
+      sessionStorage.setItem('hideInstallSnackbar', '1');
     });
 
     window.addEventListener('appinstalled', function() {
@@ -584,7 +634,6 @@
       btnSubmit.textContent = 'Mencari profil...';
 
       try {
-        // Menggunakan text/plain agar bebas blokir CORS preflight di Apps Script
         const response = await fetch(API_URL, {
           method: 'POST',
           redirect: 'follow',
